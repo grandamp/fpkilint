@@ -26,7 +26,7 @@ jobs:
         run: python3 .github/scripts/sync_upstream_profiles.py
 
       - name: Open a pull request when profiles changed
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: sync/upstream-profiles
           base: dev
