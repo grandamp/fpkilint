@@ -5,6 +5,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 from typing import Optional, Tuple
 import urllib.request
 
@@ -13,7 +14,7 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
-from fpkilint.cert_utils import get_extension_and_criticality, parse_certificate
+from fpkilint.cert_utils import parse_certificate
 from fpkilint.html_output import analyze_certificate
 from profile_suggest import suggest_profile
 
@@ -78,14 +79,15 @@ async def healthz():
     return {"status": "ok"}
 
 
-_PQC_OIDS = {
-    "2.16.840.1.101.3.4.3.17",
-    "2.16.840.1.101.3.4.3.18",
-    "2.16.840.1.101.3.4.3.19",
-    "2.16.840.1.101.3.4.4.1",
-    "2.16.840.1.101.3.4.4.2",
-    "2.16.840.1.101.3.4.4.3",
-}
+_MAX_UPLOAD_BYTES = 1024 * 1024
+_X5T_RE = re.compile(r"^[A-Za-z0-9_-]{43,44}=?$")
+
+
+async def _read_upload(file: UploadFile) -> bytes:
+    raw = await file.read(_MAX_UPLOAD_BYTES + 1)
+    if len(raw) > _MAX_UPLOAD_BYTES:
+        raise ValueError("Uploaded file exceeds 1 MB limit.")
+    return raw
 
 
 def _x5t_s256(der_bytes: bytes) -> str:
@@ -137,32 +139,36 @@ async def dashboard(request: Request, x5t: Optional[str] = None):
         "auto_error": "",
     }
     if x5t:
-        try:
-            der = _fetch_cert_by_x5t(x5t)
-            if der is None:
-                auto_ctx["auto_error"] = f"Certificate with x5t#S256 '{x5t}' not found in VSS trust anchors or intermediate cache."
-            else:
-                cert = parse_certificate(der)
-                profiles_data = json.loads(profiles_text)
-                p_idx, v_idx, t_idx = _guess_profile_indices(cert, profiles_data)
-                template = profiles_data["profiles"][p_idx]["versions"][v_idx]["cert_types"][t_idx]["template"]
-                rows, cert_type, string, url, short_name = analyze_certificate(cert, template)
-                cert_b64 = base64.b64encode(cert.dump()).decode("ascii")
-                rendered = templates.get_template("result.html").render(
-                    rows=rows,
-                    type=cert_type,
-                    string=string,
-                    url=url,
-                    short_name=short_name,
-                    cert_b64=cert_b64,
-                    root_path=root_path,
-                )
-                auto_ctx["auto_profile"] = p_idx
-                auto_ctx["auto_version"] = v_idx
-                auto_ctx["auto_type"] = t_idx
-                auto_ctx["auto_result_html"] = rendered
-        except Exception as exc:
-            auto_ctx["auto_error"] = f"Auto-lint failed for x5t#S256 '{x5t}': {exc}"
+        x5t_clean = x5t.strip()
+        if not _X5T_RE.fullmatch(x5t_clean):
+            auto_ctx["auto_error"] = "Invalid x5t#S256 thumbprint format."
+        else:
+            try:
+                der = _fetch_cert_by_x5t(x5t_clean)
+                if der is None:
+                    auto_ctx["auto_error"] = f"Certificate with x5t#S256 '{x5t_clean}' not found in VSS trust anchors or intermediate cache."
+                else:
+                    cert = parse_certificate(der)
+                    profiles_data = json.loads(profiles_text)
+                    p_idx, v_idx, t_idx = _guess_profile_indices(cert, profiles_data)
+                    template = profiles_data["profiles"][p_idx]["versions"][v_idx]["cert_types"][t_idx]["template"]
+                    rows, cert_type, string, url, short_name = analyze_certificate(cert, template)
+                    cert_b64 = base64.b64encode(cert.dump()).decode("ascii")
+                    rendered = templates.get_template("result.html").render(
+                        rows=rows,
+                        type=cert_type,
+                        string=string,
+                        url=url,
+                        short_name=short_name,
+                        cert_b64=cert_b64,
+                        root_path=root_path,
+                    )
+                    auto_ctx["auto_profile"] = p_idx
+                    auto_ctx["auto_version"] = v_idx
+                    auto_ctx["auto_type"] = t_idx
+                    auto_ctx["auto_result_html"] = rendered
+            except Exception as exc:
+                auto_ctx["auto_error"] = f"Auto-lint failed for x5t#S256 '{x5t_clean}': {exc}"
 
     return templates.TemplateResponse(request, "upload.html", auto_ctx)
 
@@ -180,7 +186,13 @@ async def upload_file(
             "<div class='callout callout-danger' style='border-radius:5px;'>You must select a profile.</div>"
         )
 
-    raw = await file.read()
+    try:
+        raw = await _read_upload(file)
+    except ValueError as exc:
+        return HTMLResponse(
+            f"<div class='callout callout-danger' style='border-radius:5px;'>{exc}</div>",
+            status_code=413,
+        )
     try:
         cert = parse_certificate(raw)
     except Exception:
@@ -236,7 +248,10 @@ async def api_lint(
     type: int = Form(0),
     include_vss: bool = Form(False),
 ):
-    raw = await file.read()
+    try:
+        raw = await _read_upload(file)
+    except ValueError as exc:
+        return JSONResponse(status_code=413, content={"error": str(exc)})
     try:
         cert = parse_certificate(raw)
     except Exception:
@@ -305,7 +320,10 @@ async def api_vss_validate(
     cert_b64: Optional[str] = Form(None),
 ):
     if file is not None:
-        raw = await file.read()
+        try:
+            raw = await _read_upload(file)
+        except ValueError as exc:
+            return JSONResponse(status_code=413, content={"error": str(exc)})
         try:
             cert = parse_certificate(raw)
         except Exception:
@@ -333,7 +351,10 @@ async def api_vss_validate(
 
 @app.post("/suggest/")
 async def suggest_endpoint(file: UploadFile = File(...)):
-    raw = await file.read()
+    try:
+        raw = await _read_upload(file)
+    except ValueError as exc:
+        return JSONResponse(status_code=413, content={"error": str(exc)})
     try:
         cert = parse_certificate(raw)
     except Exception:

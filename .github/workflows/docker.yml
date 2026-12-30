@@ -29,7 +29,7 @@ jobs:
         run: pip install -r cpct/requirements.txt
       - name: Run unit tests
         working-directory: cpct
-        run: python -m unittest discover -s profiles -v
+        run: python -m unittest discover -s . -t . -v
 
   docker:
     needs: test
