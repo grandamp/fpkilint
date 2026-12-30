@@ -5,7 +5,7 @@ COPY tools/der2ascii/go.mod tools/der2ascii/go.sum ./
 ENV CGO_ENABLED=0
 RUN go install -trimpath github.com/google/der-ascii/cmd/der2ascii
 
-FROM node:24-bookworm-slim AS js-vendor
+FROM node:26-bookworm-slim AS js-vendor
 WORKDIR /web
 COPY cpct/package.json cpct/package-lock.json ./
 COPY cpct/scripts/sync-vendor.sh ./sync-vendor.sh
