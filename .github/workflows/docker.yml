@@ -26,7 +26,7 @@ jobs:
           CGO_ENABLED=0 go install -trimpath github.com/google/der-ascii/cmd/der2ascii
           install -m 0755 "$(go env GOPATH)/bin/der2ascii" "$GITHUB_WORKSPACE/cpct/fpkilint/der2ascii"
       - name: Install dependencies
-        run: pip install -r cpct/requirements.txt
+        run: pip install -r cpct/requirements.txt httpx2
       - name: Run unit tests
         working-directory: cpct
         run: python -m unittest discover -s . -t . -v
