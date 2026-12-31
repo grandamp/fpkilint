@@ -188,6 +188,51 @@ function renderLintResult(responseHtml) {
                     title: shortName,
                     text: '<i class="far fa-file-excel"></i> XLS'
                 }),
+                {
+                    text: '<i class="far fa-file-code"></i> JSON',
+                    action: function(e, dt) {
+                        var rows = [];
+                        dt.rows({ search: 'applied' }).every(function() {
+                            var cells = $(this.node()).find('td');
+                            rows.push({
+                                field: $(cells[0]).text().trim(),
+                                value: cellTextWithNewlines(cells[1]),
+                                analysis: cellTextWithNewlines(cells[2])
+                            });
+                        });
+                        var payload = {
+                            title: pageTitle,
+                            shortName: shortName,
+                            rows: rows,
+                            vssResults: latestVssResults || []
+                        };
+                        downloadTextFile(shortName + '.json', JSON.stringify(payload, null, 2), 'application/json');
+                    }
+                },
+                {
+                    text: '<i class="far fa-file-alt"></i> Markdown',
+                    action: function(e, dt) {
+                        var mdEsc = function(s) {
+                            return String(s || '').replace(/\|/g, '\\|').replace(/\r?\n+/g, '<br>');
+                        };
+                        var lines = ['# ' + pageTitle, '', '| Field | Value | Analysis |', '| --- | --- | --- |'];
+                        dt.rows({ search: 'applied' }).every(function() {
+                            var cells = $(this.node()).find('td');
+                            lines.push('| ' + mdEsc($(cells[0]).text().trim()) + ' | ' + mdEsc(cellTextWithNewlines(cells[1])) + ' | ' + mdEsc(cellTextWithNewlines(cells[2])) + ' |');
+                        });
+                        if (latestVssResults && latestVssResults.length > 0) {
+                            lines.push('', '## KeySupport VSS Policy Validation', '', '| VSS Policy | OID | Result | Path Len | Details |', '| --- | --- | --- | --- | --- |');
+                            latestVssResults.forEach(function(item) {
+                                var detailText = item.reason || '';
+                                if (item.result === 'SUCCESS' && item.policyTree) {
+                                    detailText = formatPolicyTreeText(item.policyTree, '');
+                                }
+                                lines.push('| ' + mdEsc(item.policyName) + ' | ' + mdEsc(item.policyId) + ' | ' + mdEsc(item.result) + ' | ' + String(item.pathLen || 0) + ' | ' + mdEsc(detailText) + ' |');
+                            });
+                        }
+                        downloadTextFile(shortName + '.md', lines.join('\n') + '\n', 'text/markdown;charset=utf-8');
+                    }
+                },
                 $.extend(true, {}, fixNewLine, {
                     extend: 'pdfHtml5',
                     title: shortName,
@@ -242,6 +287,25 @@ function renderLintResult(responseHtml) {
         });
         updateSummary();
     }
+}
+
+function cellTextWithNewlines(td) {
+    var clone = $(td).clone();
+    clone.find('br').replaceWith('\n');
+    clone.find('p, div, li').each(function() { $(this).prepend('\n'); });
+    return clone.text().replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function downloadTextFile(filename, content, mimeType) {
+    var blob = new Blob([content], { type: mimeType });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 }
 
 function formatPolicyTreeText(node, indent) {
