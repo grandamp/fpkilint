@@ -80,13 +80,14 @@ async def healthz():
 
 
 _MAX_UPLOAD_BYTES = 1024 * 1024
+_UPLOAD_TOO_LARGE_MSG = "Uploaded file exceeds 1 MB limit."
 _X5T_RE = re.compile(r"^[A-Za-z0-9_-]{43,44}=?$")
 
 
 async def _read_upload(file: UploadFile) -> bytes:
     raw = await file.read(_MAX_UPLOAD_BYTES + 1)
     if len(raw) > _MAX_UPLOAD_BYTES:
-        raise ValueError("Uploaded file exceeds 1 MB limit.")
+        raise ValueError(_UPLOAD_TOO_LARGE_MSG)
     return raw
 
 
@@ -188,9 +189,9 @@ async def upload_file(
 
     try:
         raw = await _read_upload(file)
-    except ValueError as exc:
+    except ValueError:
         return HTMLResponse(
-            f"<div class='callout callout-danger' style='border-radius:5px;'>{exc}</div>",
+            f"<div class='callout callout-danger' style='border-radius:5px;'>{_UPLOAD_TOO_LARGE_MSG}</div>",
             status_code=413,
         )
     try:
@@ -250,8 +251,8 @@ async def api_lint(
 ):
     try:
         raw = await _read_upload(file)
-    except ValueError as exc:
-        return JSONResponse(status_code=413, content={"error": str(exc)})
+    except ValueError:
+        return JSONResponse(status_code=413, content={"error": _UPLOAD_TOO_LARGE_MSG})
     try:
         cert = parse_certificate(raw)
     except Exception:
@@ -322,8 +323,8 @@ async def api_vss_validate(
     if file is not None:
         try:
             raw = await _read_upload(file)
-        except ValueError as exc:
-            return JSONResponse(status_code=413, content={"error": str(exc)})
+        except ValueError:
+            return JSONResponse(status_code=413, content={"error": _UPLOAD_TOO_LARGE_MSG})
         try:
             cert = parse_certificate(raw)
         except Exception:
@@ -353,8 +354,8 @@ async def api_vss_validate(
 async def suggest_endpoint(file: UploadFile = File(...)):
     try:
         raw = await _read_upload(file)
-    except ValueError as exc:
-        return JSONResponse(status_code=413, content={"error": str(exc)})
+    except ValueError:
+        return JSONResponse(status_code=413, content={"error": _UPLOAD_TOO_LARGE_MSG})
     try:
         cert = parse_certificate(raw)
     except Exception:
