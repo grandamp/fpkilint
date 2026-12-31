@@ -16,6 +16,7 @@ cp -f "${NM_DIR}/pdfmake/build/pdfmake.min.js" "${VENDOR_DIR}/pdfmake.min.js"
 cp -f "${NM_DIR}/pdfmake/build/vfs_fonts.js" "${VENDOR_DIR}/vfs_fonts.js"
 cp -f "${NM_DIR}/swagger-ui-dist/swagger-ui-bundle.js" "${VENDOR_DIR}/swagger-ui-bundle.js"
 cp -f "${NM_DIR}/swagger-ui-dist/swagger-ui.css" "${VENDOR_DIR}/swagger-ui.css"
+cp -f "${NM_DIR}/mark.js/dist/jquery.mark.min.js" "${VENDOR_DIR}/jquery.mark.min.js"
 
 cat "${NM_DIR}/datatables.net-bs4/css/dataTables.bootstrap4.min.css" > "${VENDOR_DIR}/datatables.min.css"
 cat \

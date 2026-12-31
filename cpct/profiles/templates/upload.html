@@ -115,8 +115,7 @@
 <script type="text/javascript" src="{{ root_path }}/static/vendor/pdfmake.min.js"></script>
 <script type="text/javascript" src="{{ root_path }}/static/vendor/vfs_fonts.js"></script>
 <script type="text/javascript" src="{{ root_path }}/static/vendor/datatables.min.js"></script>
-<script type="text/javascript" src="{{ root_path }}/static/vendor/jquery.highlight.js"></script>
-<script type="text/javascript" src="{{ root_path }}/static/vendor/dataTables.searchHighlight.min.js"></script>
+<script type="text/javascript" src="{{ root_path }}/static/vendor/jquery.mark.min.js"></script>
 <script type="text/javascript">
 var rootPath = {{ root_path | tojson }};
 var prevFile;
@@ -174,10 +173,9 @@ function renderLintResult(responseHtml) {
     $("#result").html(responseHtml);
 
     if ($("#result-table").length) {
-        $("#result-table").DataTable({
+        var resultTable = $("#result-table").DataTable({
             "paging": false,
             "ordering": false,
-            searchHighlight: true,
             dom: 'Bfrtip',
             "oLanguage": {
                 "sSearch": "<i class=\"fas fa-search\"></i>"
@@ -284,6 +282,14 @@ function renderLintResult(responseHtml) {
                     }
                 })
             ]
+        });
+        resultTable.on("draw", function() {
+            var body = $(resultTable.table().body());
+            body.unmark();
+            var term = resultTable.search();
+            if (term) {
+                body.mark(term, { element: "span", className: "highlight" });
+            }
         });
         updateSummary();
     }
