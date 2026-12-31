@@ -44,7 +44,7 @@ _STATIC_FILES = {
 }
 
 
-@app.get("/static/{file_path:path}")
+@app.get("/static/{file_path:path}", include_in_schema=False)
 async def serve_static(file_path: str):
     target = _STATIC_FILES.get(file_path.lstrip("/"))
     if target is None:
@@ -126,7 +126,7 @@ def _guess_profile_indices(cert, profiles_data: dict) -> Tuple[int, int, int]:
     return profile_idx, version_idx, type_idx
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def dashboard(request: Request, x5t: Optional[str] = None):
     profiles_text = _load_profiles_text()
     root_path = _root_prefix(request)
@@ -174,7 +174,7 @@ async def dashboard(request: Request, x5t: Optional[str] = None):
     return templates.TemplateResponse(request, "upload.html", auto_ctx)
 
 
-@app.post("/file/", response_class=HTMLResponse)
+@app.post("/file/", response_class=HTMLResponse, include_in_schema=False)
 async def upload_file(
     request: Request,
     file: Optional[UploadFile] = File(None),
@@ -377,7 +377,7 @@ async def suggest_endpoint(file: UploadFile = File(...)):
     }
 
 
-@app.get("/help/", response_class=HTMLResponse)
+@app.get("/help/", response_class=HTMLResponse, include_in_schema=False)
 async def help_page(request: Request):
     return templates.TemplateResponse(
         request,
