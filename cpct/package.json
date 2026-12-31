@@ -12,7 +12,7 @@
     "dropzone": "^6.3.5",
     "jquery": "3.7.1",
     "mark.js": "^8.11.1",
-    "pdfmake": "0.2.15",
+    "pdfmake": "0.3.16",
     "popper.js": "1.16.1",
     "swagger-ui-dist": "5.36.0"
   }
