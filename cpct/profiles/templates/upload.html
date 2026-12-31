@@ -39,24 +39,24 @@
                                 <div class="collapse navbar-collapse show" id="navbars" style="padding-left:0px;font-size:.9em;margin-top:15px;">
                                     <ul id="menu" class="navbar-nav" style="display:block">
                                         <li class="nav-item">
-                                          <div class="form-group">
-                                            <select class="form-control" id="id_profile" name="profile" style="min-width:200px;">
+                                          <div class="mb-3">
+                                            <select class="form-select" id="id_profile" name="profile" style="min-width:200px;">
                                             </select>
                                             <label for="id_profile" style="margin:0;padding:0;">Profile Document</label>
                                             <a href="{{ root_path }}/help/#howto" class="help-tip" title="More Information">(?)</a>
                                           </div>
                                         </li>
                                         <li class="nav-item">
-                                          <div class="form-group">
-                                            <select class="form-control" id="id_version" name="version" style="min-width:100px;" disabled="disabled">
+                                          <div class="mb-3">
+                                            <select class="form-select" id="id_version" name="version" style="min-width:100px;" disabled="disabled">
                                             </select>
                                             <label for="id_version" style="margin:0;padding:0;">Document Version</label>
                                             <a href="{{ root_path }}/help/#howto" class="help-tip" title="More Information">(?)</a>
                                           </div>
                                         </li>
                                         <li class="nav-item">
-                                          <div class="form-group">
-                                            <select class="form-control" id="id_type" name="type" style="min-width:100px;" disabled="disabled">
+                                          <div class="mb-3">
+                                            <select class="form-select" id="id_type" name="type" style="min-width:100px;" disabled="disabled">
                                             </select>
                                             <label for="id_type" style="margin:0;padding:0;">Certificate Profile</label>
                                             <a href="{{ root_path }}/help/#howto" class="help-tip" title="More Information">(?)</a>
@@ -109,13 +109,12 @@
     </div>
 
 <script src="{{ root_path }}/static/vendor/jquery.min.js"></script>
-<script src="{{ root_path }}/static/vendor/popper.min.js"></script>
-<script src="{{ root_path }}/static/vendor/bootstrap.min.js"></script>
+<script src="{{ root_path }}/static/vendor/bootstrap.bundle.min.js"></script>
 <script src="{{ root_path }}/static/dropzone.js" type="text/javascript"></script>
 <script type="text/javascript" src="{{ root_path }}/static/vendor/pdfmake.min.js"></script>
 <script type="text/javascript" src="{{ root_path }}/static/vendor/vfs_fonts.js"></script>
 <script type="text/javascript" src="{{ root_path }}/static/vendor/datatables.min.js"></script>
-<script type="text/javascript" src="{{ root_path }}/static/vendor/jquery.mark.min.js"></script>
+<script type="text/javascript" src="{{ root_path }}/static/vendor/mark.min.js"></script>
 <script type="text/javascript">
 var rootPath = {{ root_path | tojson }};
 var prevFile;
@@ -284,12 +283,16 @@ function renderLintResult(responseHtml) {
             ]
         });
         resultTable.on("draw", function() {
-            var body = $(resultTable.table().body());
-            body.unmark();
-            var term = resultTable.search();
-            if (term) {
-                body.mark(term, { element: "span", className: "highlight" });
-            }
+            var bodyEl = resultTable.table().body();
+            var instance = new Mark(bodyEl);
+            instance.unmark({
+                done: function() {
+                    var term = resultTable.search();
+                    if (term) {
+                        instance.mark(term, { element: "span", className: "highlight" });
+                    }
+                }
+            });
         });
         updateSummary();
     }
@@ -337,8 +340,8 @@ function formatPolicyTreeText(node, indent) {
 
 function renderPolicyTreeHtml(node) {
     if (!node) { return ""; }
-    var label = "<code>" + (node.validPolicy || "") + "</code>" + (node.critical ? " <span class='badge badge-warning'>critical</span>" : "");
-    var html = "<ul class='mb-0 pl-3' style='list-style-type:disc;'><li>" + label;
+    var label = "<code>" + (node.validPolicy || "") + "</code>" + (node.critical ? " <span class='badge text-bg-warning'>critical</span>" : "");
+    var html = "<ul class='mb-0 ps-3' style='list-style-type:disc;'><li>" + label;
     var kids = node.children || [];
     if (kids.length) {
         kids.forEach(function(c) { html += renderPolicyTreeHtml(c); });
@@ -365,7 +368,7 @@ function runVssValidate() {
             var html = "<table class='table table-sm table-bordered mb-0'><thead><tr><th>VSS Policy</th><th>OID</th><th>Result</th><th>Path Len</th><th>Details</th></tr></thead><tbody>";
             latestVssResults.forEach(function(item) {
                 var ok = item.result === "SUCCESS";
-                var badge = ok ? "<span class='badge badge-success'>SUCCESS</span>" : "<span class='badge badge-danger'>" + item.result + "</span>";
+                var badge = ok ? "<span class='badge text-bg-success'>SUCCESS</span>" : "<span class='badge text-bg-danger'>" + item.result + "</span>";
                 var detailHtml = item.reason || "";
                 if (ok && item.policyTree) {
                     detailHtml = "<div class='small'><strong>Policy Tree:</strong>" + renderPolicyTreeHtml(item.policyTree) + "</div>";

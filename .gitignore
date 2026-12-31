@@ -5,13 +5,12 @@ cpct/staticfiles/
 cpct/db.sqlite3
 cpct/profiles/static/dropzone.js
 cpct/profiles/static/vendor/bootstrap.min.css
-cpct/profiles/static/vendor/bootstrap.min.js
+cpct/profiles/static/vendor/bootstrap.bundle.min.js
 cpct/profiles/static/vendor/datatables.min.css
 cpct/profiles/static/vendor/datatables.min.js
 cpct/profiles/static/vendor/jquery.min.js
 cpct/profiles/static/vendor/pdfmake.min.js
-cpct/profiles/static/vendor/popper.min.js
 cpct/profiles/static/vendor/swagger-ui-bundle.js
 cpct/profiles/static/vendor/swagger-ui.css
 cpct/profiles/static/vendor/vfs_fonts.js
-cpct/profiles/static/vendor/jquery.mark.min.js
+cpct/profiles/static/vendor/mark.min.js
