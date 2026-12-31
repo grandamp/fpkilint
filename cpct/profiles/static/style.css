@@ -43,9 +43,6 @@ table.dataTable span.column_highlight {
   background-color: #ffcc99;
   border-radius: 0.28571429rem;
 }
-.dt-buttons{
-    margin-left:10px;
-}
         .dont-break-out {
 
   /* These are technically the same, but use both */
@@ -88,17 +85,33 @@ table.dataTable span.column_highlight {
 #goback{
     display:none;
 }
-#result-table_filter{
-    max-width:240px;float:right;
+#result-table_filter,
+.dt-search{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-right:10px;
 }
-#result-table_filter input{
-    max-width:160px;margin-right:2px;
+#result-table_filter label,
+.dt-search label{
+    margin:0;
+    font-weight:600;
+    font-size:0.9rem;
+    color:#334155;
+    white-space:nowrap;
+}
+#result-table_filter input,
+.dt-search input{
+    width:220px;
 }
 .dt-buttons{
-    float:left;
-    max-width:150px;
-    color:#ddd;
-    margin-top:-3px;
+    margin:0 0 0 10px;
+}
+.dt-layout-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 10px 4px 10px;
 }
 @media screen and (max-width: 800px) {
     #main-padding{
