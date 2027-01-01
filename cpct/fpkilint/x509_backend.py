@@ -162,6 +162,7 @@ _OID_NATIVE_MAP = {
     '2.5.4.44': 'generation_qualifier',
     '2.5.4.46': 'dn_qualifier',
     '2.5.4.65': 'pseudonym',
+    '2.5.4.97': 'organization_identifier',
     '0.9.2342.19200300.100.1.1': 'user_id',
     '0.9.2342.19200300.100.1.25': 'domain_component',
     '1.2.840.113549.1.9.1': 'email_address',
