@@ -29,6 +29,12 @@ class OidDisplayMapsTests(unittest.TestCase):
             "1.3.6.1.4.1.3922.1.2.1.3": "TEST id-orc-nfissp-certpolicy-mediumAssurance",
             "1.3.6.1.4.1.15599.3.1": "ksnCommon",
             "1.3.6.1.4.1.15599.3.5": "ksnCardAuth",
+            "1.3.6.1.4.1.15599.3.6": "ksnPivContentSigning",
+            "1.3.6.1.4.1.15599.3.7": "ksnPiviContentSigning",
+            "1.3.6.1.4.1.15599.3.8": "ksnPiviAuth",
+            "1.3.6.1.4.1.15599.3.9": "ksnPiviCardAuth",
+            "1.3.6.1.4.1.15599.3.10": "ksnDevice",
+            "1.3.6.1.4.1.15599.3.11": "ksnDerivedPivAuth",
         }
         for oid, label in expected.items():
             self.assertEqual(policies_display_map.get(oid), label)
